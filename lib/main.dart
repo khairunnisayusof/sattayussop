@@ -287,7 +287,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
     );
 
     buildSettingViewOfDevices = Container(
-      margin: EdgeInsets.only(top: 10),
+      margin: EdgeInsets.only(top:2),
       child: SingleChildScrollView(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,

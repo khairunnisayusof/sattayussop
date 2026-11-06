@@ -566,6 +566,9 @@ class _selectRekodStokDetailState extends State<selectRekodStokDetail> {
   }
 
   void showDialogTextRequired(BuildContext context, String title, int index) {
+    if (role.toLowerCase() != "admin") {
+      return;
+    }
     var myController = TextEditingController();
     var myController2 = TextEditingController();
     String errorText = "Sila masukkan beberapa digit";
