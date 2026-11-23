@@ -1046,7 +1046,7 @@ class _selectRekodPelangganDetailState
     );
     String namaRunner = currentRunner.nama;
     String usernameRunner = currentRunner.username;
-    print("runner >>> $runner");
+    print("runner >>>>>> $runner | $usernameRunner");
     if (runner > 0) {
       myController4.text = usernameRunner;
     }
@@ -1184,6 +1184,7 @@ class _selectRekodPelangganDetailState
                   current.telefon = telefon;
                   current.alamat = alamat;
                   current.runner = runner;
+                  print("runner >>> $runner | ${myController4.text}");
                   String tarikhOrder = current.tarikhOrder == ""
                       ? DateFormat('dd/MM/yyyy').format(DateTime.now())
                       : current.tarikhOrder;
@@ -1201,7 +1202,9 @@ class _selectRekodPelangganDetailState
                         'US${tarikhOrder.replaceAll("/", "")}$totalOrder';
                     current.noBil = invoice;
                   }
+                  insertServerPelanggan(current);
                   kiraJualan();
+
                 }
                 // Handle the submit action
               },
