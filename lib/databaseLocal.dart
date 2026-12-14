@@ -343,7 +343,7 @@ class rekodHarianDetail {
   rekodHarianDetail.fromMap(Map<String, dynamic> map)
     : id = map["id"],
       harianId = map["Harian id"],
-      namaPasarMalam = map["Nama"],
+      namaPasarMalam = map["Nama"].replaceAll(",", "."),
       rekodMenu = Map<String, dynamic>.from(map["Produk"] ?? {}),
       jumlahSatay = map["Jumlah Satay"],
       jualanNS = map["Jumlah NS"],

@@ -564,7 +564,7 @@ class PdfInvoicePelanggan {
 }
 
 class PdfSlipGaji {
-  static Future<File> generate(PdfColor color, String nama, bool epf) async {
+  static Future<File> generate(PdfColor color, String nama, bool epf, {Map<String, dynamic> detailGaji = const {}}) async {
     final pdf = pw.Document();
 
     num jumlahHarian = 0.0;
@@ -577,20 +577,24 @@ class PdfSlipGaji {
     if (selectIndex == -1) {
       return Future.error("Pekerja tidak dijumpai");
     }
+    print("selected gaji is >> ${selectIndex} | ${nama} | ${detailGaji}");
     rekodPekerja current = rekod_Pekerja[selectIndex];
     int id = current.id;
     String namaPenuh = current.namaPenuh;
     String ic = current.ic;
     String bank = current.bank;
-    final List<rekodAmbilGaji> rekodAmbil = List<rekodAmbilGaji>.from(
-      current.rekodAmbil,
-    ).toList();
-
-    // Jumlah ambil
-    ambil = rekodAmbil.fold(0.0, (total, item) => total + item.jumlah);
-
     // Rekod gaji
-    for (final current in rekod_Gaji) {
+    if (detailGaji.isNotEmpty) {
+      tarikh = detailGaji["Tarikh"];
+      jumlahSimpan = detailGaji["Gaji"];
+    }else {
+      List<rekodAmbilGaji> rekodAmbil = List<rekodAmbilGaji>.from(
+        current.rekodAmbil,
+      ).toList();
+      // Jumlah ambil
+      ambil = rekodAmbil.fold(0.0, (total, item) => total + item.jumlah);
+
+      for (final current in rekod_Gaji) {
       // Set tarikh sekali sahaja
       if (tarikh.isEmpty) {
         final tempDate = DateFormat(
@@ -599,21 +603,20 @@ class PdfSlipGaji {
 
         tarikh = DateFormat('MMMM yyyy').format(tempDate);
       }
+        final rekod = List<rekodGajiDetail>.from(current.rekod).toList();
 
-      final rekod = List<rekodGajiDetail>.from(current.rekod).toList();
+        final currentRekod = rekod.cast<rekodGajiDetail?>().firstWhere(
+              (element) => element?.pekerja_id == id,
+          orElse: () => null,
+        );
 
-      final currentRekod = rekod.cast<rekodGajiDetail?>().firstWhere(
-        (element) => element?.pekerja_id == id,
-        orElse: () => null,
-      );
+        // Skip jika tiada rekod pekerja
+        if (currentRekod == null) continue;
 
-      // Skip jika tiada rekod pekerja
-      if (currentRekod == null) continue;
-
-      jumlahHarian += currentRekod.harian;
-      jumlahSimpan += currentRekod.simpan;
+        jumlahHarian += currentRekod.harian;
+        jumlahSimpan += currentRekod.simpan;
+      }
     }
-
     // Visibility
     final bool showHarian = jumlahHarian > 0;
     final bool showSimpan = jumlahSimpan > 0;
@@ -623,14 +626,20 @@ class PdfSlipGaji {
     final num jumlahPendapatan = jumlahSimpan + jumlahHarian;
 
     // KWSP
-    final KWSP = epf ? (jumlahSimpan * 0.11).round() : 0;
-    final KWSPMajikan = epf ? (jumlahSimpan * 0.13).round() : 0;
-
+    var KWSP = 0;
+    var KWSPMajikan = 0;
+    if (detailGaji.isNotEmpty) {
+      KWSP = detailGaji["KWSP"];
+      KWSPMajikan = detailGaji["Majikan"];
+      epf = KWSP > 0;
+    }else {
+      KWSP = epf ? (jumlahSimpan * 0.11).round() : 0;
+      KWSPMajikan = epf ? (jumlahSimpan * 0.13).round() : 0;
+    }
     // Potongan & gaji
     final num jumlahPotongan = ambil + KWSP;
     final num bakiGaji = jumlahSimpan - jumlahPotongan;
     final num gajiBersih = jumlahPendapatan - jumlahPotongan;
-    print("tarikh >> $tarikh >> $jumlahPendapatan");
     String pdfFile = '$namaPenuh Slip Gaji';
     pdf.addPage(
       pw.MultiPage(

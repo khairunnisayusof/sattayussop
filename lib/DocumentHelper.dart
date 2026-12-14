@@ -852,7 +852,7 @@ class DataStorage {
           ).toList();
 
           for (final currentDetail in rekod) {
-            final String nama = currentDetail.namaPasarMalam;
+            final String nama = currentDetail.namaPasarMalam.replaceAll(",", ".");
 
             final int jumlah = currentDetail.jumlahSatay;
             final int jumlahNS = currentDetail.jualanNS;
@@ -1082,14 +1082,20 @@ class DataStorage {
               current.username,
               true,
             );
+            final pdfDetailFile = await PdfDetailGaji.generate(
+              PdfColors.black,
+              current.username
+            );
             final pdfFileNonKWSP = await PdfSlipGaji.generate(
               PdfColors.black,
               current.username,
               false,
             );
             encoderGaji.addFile(pdfFile);
+            encoderGaji.addFile(pdfDetailFile);
             encoderGaji.addFile(pdfFileNonKWSP);
             await pdfFile.delete();
+            await pdfDetailFile.delete();
             await pdfFileNonKWSP.delete();
           }
         }

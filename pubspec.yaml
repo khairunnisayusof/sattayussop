@@ -54,6 +54,7 @@ dependencies:
   flutter_archive: ^6.3.1
   connectivity_plus: ^7.3.1
   printing: ^5.15.1
+  month_year_picker: ^0.5.0+1
 
 dev_dependencies:
   flutter_test:

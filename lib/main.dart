@@ -26,6 +26,8 @@ import '../supabaseServer.dart';
 import 'databaseLocal.dart';
 import 'login.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:month_year_picker/month_year_picker.dart';
 
 Future<void> main() async {
   // runApp(MyApp());
@@ -107,6 +109,16 @@ class MyApp extends StatelessWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        MonthYearPickerLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en', 'US'),
+        Locale('ms', 'MY'),
+      ],
       home: DefaultTabController(length: 2, child: MyHomePage()),
     );
   }
@@ -742,11 +754,9 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver {
           // Paparan telefon biasa
           return _selectedIndex == 0
               ? SafeArea(
-              child: Center(
-                  child: buildCollectionView))
+              child: buildCollectionView)
               : SafeArea(
-              child: Center(
-                  child: buildSettingViewOfDevices));
+              child:  buildSettingViewOfDevices);
         },
       ),
       bottomNavigationBar: BottomNavigationBar(

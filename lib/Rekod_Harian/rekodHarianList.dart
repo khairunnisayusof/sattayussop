@@ -218,7 +218,7 @@ class _RekodHarianDetailState extends State<RekodHarianDetail> {
                 Navigator.of(context).pop();
                 // Handle the submit action
                 print("nama >> ${myController.text}");
-                namaPasarMalam = myController.text.capitalizeEach();
+                namaPasarMalam = myController.text.replaceAll(",", ".").capitalizeEach();
                 Map<String, dynamic> mapMenu = {};
                 var startStore = false;
                 if (rekod_Menu.isEmpty) {

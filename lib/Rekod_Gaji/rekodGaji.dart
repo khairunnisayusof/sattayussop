@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -10,6 +11,8 @@ import '../DocumentHelper.dart';
 import 'package:notification_center/notification_center.dart';
 import '../databaseLocal.dart';
 import '../supabaseServer.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:month_year_picker/month_year_picker.dart';
 
 class selectRekodGaji extends StatefulWidget {
   const selectRekodGaji({super.key});
@@ -20,6 +23,7 @@ class selectRekodGaji extends StatefulWidget {
 
 class _selectRekodGajiState extends State<selectRekodGaji> {
   Icon more_rev_Icon = Icon(Icons.more_vert, color: Colors.white);
+  Color colorBorder = Colors.black;
   final myController = TextEditingController();
   String tarikhRekod = "";
   String hariRekod = "";
@@ -35,6 +39,7 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
   void initState() {
     if (dark) {
       color = Colors.deepOrange;
+      colorBorder = Colors.white;
     }
     NotificationCenter().subscribe('refreshData', _refreshView);
     processServerData(supabaseGaji);
@@ -139,9 +144,7 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
           // your logic
           if (item == '1') {
             showDialogNamaPekerjaRequired(context, item);
-          } else if (item == '2') {
-            showDialogNamaPekerjaRequired(context, item);
-          } else if (item == '3') {
+          } else if (item == '2' || item == '3') {
             showDialogNamaPekerjaRequired(context, item);
           } else if (item == '4') {
             Navigator.push(
@@ -152,6 +155,8 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
               ),
             );
           } else if (item == '5') {
+            showDialogNamaPekerjaRequired(context, item);
+          } else if (item == '6') {
             removeAll();
           }
         },
@@ -166,7 +171,8 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
               PopupMenuItem(value: '2', child: Text("Slip Gaji")),
               PopupMenuItem(value: '3', child: Text("Slip Gaji Tanpa KWSP")),
               PopupMenuItem(value: '4', child: Text("Rekod Terperinci")),
-              PopupMenuItem(value: '5', child: Text("Padam Seluruh Data")),
+              PopupMenuItem(value: '5', child: Text("Cipta Semula Slip Gaji")),
+              PopupMenuItem(value: '6', child: Text("Padam Seluruh Data")),
             ];
           }
           return menu;
@@ -198,91 +204,84 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
     );
   }
 
-  void showDialogNamaPekerjaRequired(BuildContext context, String item) {
+  void showDialogNamaPekerjaRequired(
+      BuildContext context,
+      String item,
+      ) {
+    final parentContext = context;
+
     final myController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
     String username = "";
+
     showDialog(
-      context: context,
-      builder: (BuildContext context) {
+      context: parentContext,
+      builder: (dialogContext) {
         return AlertDialog(
-          title: Text("Sila Pilih Nama Pekerja"),
-          content: Container(
-            child: SingleChildScrollView(
-              child: Form(
-                key: formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  //position
-                  mainAxisSize: MainAxisSize.min,
-                  // wrap content in flutter
-                  children: <Widget>[
-                    Text(
-                      'Nama Pekerja :',
-                      style: textStyle,
-                      textAlign: TextAlign.left,
-                    ),
-                    Container(height: 2),
-                    DropdownButtonFormField(
-                      isExpanded: true,
-                      initialValue: myController.text.isEmpty
-                          ? null
-                          : myController.text,
-                      onChanged: (item) {
-                        username = item;
-                        var result = _rekodPekerja.elementAt(
-                          _rekodPekerja.indexWhere(
-                            (e) => e.username == username,
-                          ),
-                        );
-                        var nama = result.nama;
-                        myController.text = nama;
-                      },
-                      items: dropDownList,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          title: const Text("Sila Pilih Nama Pekerja"),
+          content: DropdownButtonFormField(
+            isExpanded: true,
+            initialValue: null,
+            onChanged: (value) {
+              username = value ?? "";
+            },
+            items: dropDownList,
           ),
-          actions: <Widget>[
+          actions: [
             TextButton(
               child: const Text('Batal'),
               onPressed: () {
-                Navigator.of(context).pop();
+                Navigator.of(dialogContext).pop();
               },
             ),
             TextButton(
               child: const Text('Simpan'),
               onPressed: () async {
-                Navigator.of(context).pop();
-                // Handle the submit action
-                print("nama >> ${myController.text}");
-                String namaPekerja = username;
+                if (username.isEmpty) return;
+
+                Navigator.of(dialogContext).pop();
+
+                final namaPekerja = username;
+
                 if (item == '1') {
                   Navigator.push(
-                    context,
+                    parentContext,
                     MaterialPageRoute(
                       builder: (context) =>
                           selectRekodAmbilGaji(nama: namaPekerja),
                     ),
                   );
-                } else if (item == '2') {
+                } else if (item == '2' || item == '3') {
                   final pdfFile = await PdfSlipGaji.generate(
                     PdfColors.black,
                     namaPekerja,
-                    true,
+                    item == '2',
                   );
-                  // opening the pdf file
+
                   FileHandleApi.openFile(pdfFile);
-                } else if (item == '3') {
-                  final pdfFile = await PdfSlipGaji.generate(
-                    PdfColors.black,
+                } else if (item == '5') {
+                  final result = _rekodPekerja.firstWhere(
+                        (e) => e.username == namaPekerja,
+                  );
+
+                  final picked = await _selectMonthYear(
+                    parentContext,
+                  );
+
+                  if (!mounted ||
+                      !parentContext.mounted ||
+                      picked == null) {
+                    return;
+                  }
+
+                  final tarikhSlip =
+                  DateFormat('MMMM yyyy').format(picked);
+
+                  showDialogTextRequired(
+                    parentContext,
+                    "Masukkan data ${result.nama}",
                     namaPekerja,
-                    false,
+                    tarikhSlip: tarikhSlip,
                   );
-                  // opening the pdf file
-                  FileHandleApi.openFile(pdfFile);
                 }
               },
             ),
@@ -290,6 +289,213 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
         );
       },
     );
+  }
+
+  void showDialogTextRequired(
+      BuildContext context,
+      String title,
+      String username, {
+        String tarikhSlip = "",
+      }) {
+    final parentContext = context;
+    if (role.toLowerCase() != "admin") {
+      return;
+    }
+    var myController1 = TextEditingController();
+    var myController2 = TextEditingController();
+    var myController3 = TextEditingController();
+    String errorText = "Sila masukkan beberapa jumlah gaji";
+    final formKey = GlobalKey<FormState>();
+    showDialog(
+      context: parentContext,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, dialogSetState) {
+            return AlertDialog(
+              title: Text(title),
+              content: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Tarikh :', style: textStyle),
+
+                    TextButton(
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                          width: 1.0,
+                          color: colorBorder,
+                        ),
+                      ),
+                      onPressed: () async {
+                        final picked = await _selectMonthYear(
+                          parentContext,
+                        );
+
+                        if (picked == null ||
+                            !parentContext.mounted) {
+                          return;
+                        }
+
+                        dialogSetState(() {
+                          tarikhSlip =
+                              DateFormat('MMMM yyyy').format(picked);
+                        });
+                      },
+                      child: Text(tarikhSlip),
+                    ),
+
+                    // Kekalkan semua TextFormField anda di sini.
+                    Text(
+                      'Jumlah Gaji :',
+                      style: textStyle,
+                      textAlign: TextAlign.left,
+                    ),
+                    TextFormField(
+                      autofocus: true,
+                      controller: myController1,
+                      decoration: InputDecoration(),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                        signed: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[0-9+\-*/.]'),
+                        ),
+                      ],
+                      textInputAction:
+                      TextInputAction.next, // Moves focus to next.
+                    ),
+                    Text(
+                      'KWSP :',
+                      style: textStyle,
+                      textAlign: TextAlign.left,
+                    ),
+                    TextFormField(
+                      autofocus: true,
+                      controller: myController2,
+                      decoration: InputDecoration(),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                        signed: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[0-9+\-*/.]'),
+                        ),
+                      ],
+                      textInputAction:
+                      TextInputAction.next, // Moves focus to next.
+                    ),
+                    Text(
+                      'KWSP Majikan :',
+                      style: textStyle,
+                      textAlign: TextAlign.left,
+                    ),
+                    TextFormField(
+                      autofocus: true,
+                      controller: myController3,
+                      decoration: InputDecoration(),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                        signed: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[0-9+\-*/.]'),
+                        ),
+                      ],
+                      textInputAction:
+                      TextInputAction.next, // Moves focus to next.
+                    ),
+                  ],
+                ),
+              ),
+              actions: <Widget>[
+                TextButton(
+                  child: const Text('Batal'),
+                  onPressed: () async {
+                    Navigator.of(context).pop();
+                  },
+                ),
+                TextButton(
+                  child: const Text('Simpan'),
+                  onPressed: () async {
+                    Navigator.of(context).pop();
+                    var gaji = 0.0;
+                    var KWSP = 0;
+                    var Majikan = 0;
+                    if (!(myController.text.isEmpty)) {
+                      gaji = myController.text.totalDoubleNumber();
+                    }
+                    if (!(myController1.text.isEmpty)) {
+                      gaji = myController1.text.totalDoubleNumber();
+                    }
+                    if (!(myController2.text.isEmpty)) {
+                      KWSP = myController2.text.totalIntNumber();
+                    }
+                    if (!(myController3.text.isEmpty)) {
+                      Majikan = myController3.text.totalIntNumber();
+                    }
+
+                    Map<String, dynamic> detailGaji = {};
+                    detailGaji = {
+                      "Tarikh":tarikhSlip,
+                      "Gaji" : gaji,
+                      "KWSP" : KWSP,
+                      "Majikan" : Majikan
+                    };
+                    final pdfFile = await PdfSlipGaji.generate(
+                        PdfColors.black,
+                        username,
+                        false, detailGaji: detailGaji
+                    );
+                    // opening the pdf file
+                    FileHandleApi.openFile(pdfFile);
+
+                  },
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<DateTime?> _selectMonthYear(
+      BuildContext parentContext,
+      ) async {
+    final now = DateTime.now();
+
+    final DateTime? picked = await showMonthYearPicker(
+      context: parentContext,
+      initialDate: now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year, now.month),
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(0.95),
+          ),
+          child: Transform.scale(
+            scale: 0.90,
+            child: child!,
+          ),
+        );
+      },
+    );
+
+    if (!mounted || !parentContext.mounted || picked == null) {
+      return null;
+    }
+
+    setState(() {
+      selectedDate = picked;
+    });
+
+    return picked;
   }
 
   void showDialogRequired(BuildContext context, String title, String message) {
@@ -413,7 +619,7 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
     rekod_Gaji.clear();
     for (var index = 0; index < rekod_Pekerja.length; index++) {
       rekodPekerja current = rekod_Pekerja.elementAt(index);
-      current.rekodAmbil = [];
+      deleteRow(supabaseAmbilGaji,current.id);
     }
     saveData();
   }
