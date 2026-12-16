@@ -177,7 +177,7 @@ class _selectRekodCucukState extends State<selectRekodCucuk> {
           } else if (item == '2') {
             showDialogTextRequired(context, "Masukkan Nama Pekerja");
           } else if (item == '3') {
-            removeAll();
+            showDialogRequiredRemoveData(context);
           }
         },
         itemBuilder: (BuildContext bc) {
@@ -424,6 +424,34 @@ class _selectRekodCucukState extends State<selectRekodCucuk> {
       rekod_Cucuk.indexWhere((element) => element.tarikh == tarikhRekod),
     );
     saveData();
+  }
+
+  void showDialogRequiredRemoveData(
+      BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Pengesahan Memadam"),
+          content: Text("Adakah anda ingin memadam semua data ini?"),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Batal'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Ya'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                removeAll();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void removeAll() {

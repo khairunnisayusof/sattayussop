@@ -162,7 +162,7 @@ class _selectRekodHargaCawanganState extends State<selectRekodHargaCawangan> {
         ),
         foregroundColor: Colors.transparent,
         title: Text("Harga $nama", style: TextStyle(color: Colors.white)),
-        actions: <Widget>[settingButton],
+        actions: <Widget>[],
         centerTitle: true,
       ),
       body: SafeArea(

@@ -414,7 +414,7 @@ class _selectRekodGajiDetailState extends State<selectRekodGajiDetail> {
         ),
         foregroundColor: Colors.transparent,
         title: Text("Detail Gaji", style: TextStyle(color: Colors.white)),
-        actions: <Widget>[settingButton],
+        actions: <Widget>[],
         centerTitle: true,
       ),
       body: SafeArea(

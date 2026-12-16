@@ -139,7 +139,7 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
     final settingButton = Padding(
       padding: EdgeInsets.only(right: 5.0),
       child: PopupMenuButton(
-        icon: more_rev_Icon,
+        icon: write ? more_rev_Icon : null,
         onSelected: (item) {
           // your logic
           if (item == '1') {
@@ -157,7 +157,7 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
           } else if (item == '5') {
             showDialogNamaPekerjaRequired(context, item);
           } else if (item == '6') {
-            removeAll();
+            showDialogRequiredRemoveData(context);
           }
         },
         itemBuilder: (BuildContext bc) {
@@ -614,12 +614,45 @@ class _selectRekodGajiState extends State<selectRekodGaji> {
     saveData();
   }
 
+  void showDialogRequiredRemoveData(
+      BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Pengesahan Memadam"),
+          content: Text("Adakah anda ingin memadam semua data ini?"),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Batal'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Ya'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                removeAll();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void removeAll() {
     deleteAllRecord(supabaseGaji);
     rekod_Gaji.clear();
     for (var index = 0; index < rekod_Pekerja.length; index++) {
       rekodPekerja current = rekod_Pekerja.elementAt(index);
-      deleteRow(supabaseAmbilGaji,current.id);
+      List<rekodAmbilGaji> rekodAmbil = List<rekodAmbilGaji>.from(
+        current.rekodAmbil).toList();
+      var target = rekodAmbil.elementAt(
+        rekodAmbil.indexWhere((element) => element.pekerjaId == current.id),
+      );
+      deleteRow(supabaseAmbilGaji,target.id);
     }
     saveData();
   }

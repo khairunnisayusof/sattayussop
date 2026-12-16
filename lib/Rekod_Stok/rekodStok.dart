@@ -116,26 +116,25 @@ class _RekodStokState extends State<RekodStok> {
       ),
     );
 
+
     final settingButton = Padding(
       padding: EdgeInsets.only(right: 5.0),
       child: PopupMenuButton(
-        icon: more_rev_Icon,
+        icon:(write && delete)
+            ?  more_rev_Icon : null,
         onSelected: (item) {
           // your logic
           if (item == '1') {
-            //   Navigator.push(
-            //       context,
-            //       MaterialPageRoute(
-            //           builder: (context) => selectRekodRunner()));
+            showDialogRequiredRemoveData(context);
           }
         },
         itemBuilder: (BuildContext bc) {
-          return const [
-            // PopupMenuItem(
-            //   child: Text("Rekod Runner"),
-            //   value: '1',
-            // ),
+          var menu = const [
+            PopupMenuItem(value: '1', child: Text("Padam Seluruh Data")),
           ];
+          return (write && delete)
+              ? menu
+              : [];
         },
       ),
     );
@@ -147,7 +146,7 @@ class _RekodStokState extends State<RekodStok> {
         ),
         foregroundColor: Colors.transparent,
         title: Text("Rekod Stok", style: TextStyle(color: Colors.white)),
-        actions: <Widget>[],
+        actions: <Widget>[settingButton],
         centerTitle: true,
       ),
       body: SafeArea(
@@ -301,6 +300,41 @@ class _RekodStokState extends State<RekodStok> {
     // rekod_stok.removeAt(index);
     saveData();
   }
+
+  void showDialogRequiredRemoveData(
+      BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Pengesahan Memadam"),
+          content: Text("Adakah anda ingin memadam semua data ini?"),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Batal'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Ya'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                removeAll();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void removeAll() {
+    deleteAllRecord(supabaseStok);
+    rekod_stok.clear();
+    saveData();
+  }
+
 
   // This block saves our list locally.
   void saveData() {

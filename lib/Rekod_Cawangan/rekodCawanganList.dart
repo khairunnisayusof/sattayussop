@@ -166,7 +166,7 @@ class _selectRekodCawanganListState extends State<selectRekodCawanganList> {
     final settingButton = Padding(
       padding: EdgeInsets.only(right: 5.0),
       child: PopupMenuButton(
-        icon: more_rev_Icon,
+        icon: write ? more_rev_Icon : null,
         onSelected: (item) {
           // your logic
           if (item == '1') {
@@ -191,15 +191,22 @@ class _selectRekodCawanganListState extends State<selectRekodCawanganList> {
               ),
             );
           } else if (item == '3') {
-            removeAllServer();
+            showDialogRequiredRemoveData(context);
           }
         },
         itemBuilder: (BuildContext bc) {
-          var menu = [
+          var menu = const [
             PopupMenuItem(value: '1', child: Text("Tetapan Harga")),
             PopupMenuItem(value: '2', child: Text("Rekod Bayaran")),
-            PopupMenuItem(value: '3', child: Text("Padam Seluruh Data")),
           ];
+          if (write && delete) {
+            menu = const [
+              PopupMenuItem(value: '1', child: Text("Tetapan Harga")),
+              PopupMenuItem(value: '2', child: Text("Rekod Bayaran")),
+              PopupMenuItem(value: '3', child: Text("Padam Seluruh Data")),
+            ];
+          }
+
           return write ? menu : [];
         },
       ),
@@ -364,6 +371,34 @@ class _selectRekodCawanganListState extends State<selectRekodCawanganList> {
       target.rekod = _rekodCawanganDetail;
     });
     saveData();
+  }
+
+  void showDialogRequiredRemoveData(
+      BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Pengesahan Memadam"),
+          content: Text("Adakah anda ingin memadam semua data ini?"),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Batal'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Ya'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                removeAllServer();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void removeAllServer() {

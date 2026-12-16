@@ -156,7 +156,7 @@ class _selectRekodBarangListState extends State<selectRekodBarangList> {
     final settingButton = Padding(
       padding: EdgeInsets.only(right: 5.0),
       child: PopupMenuButton(
-        icon: more_rev_Icon,
+        icon: write ? more_rev_Icon : null,
         onSelected: (item) {
           // your logic
           if (item == '1') {
@@ -173,7 +173,7 @@ class _selectRekodBarangListState extends State<selectRekodBarangList> {
               ),
             );
           } else if (item == '2') {
-            removeAllServer();
+            showDialogRequiredRemoveData(context);
           }
         },
         itemBuilder: (BuildContext bc) {
@@ -345,6 +345,34 @@ class _selectRekodBarangListState extends State<selectRekodBarangList> {
       target.rekod = _rekodBarangDetail;
     });
     saveData();
+  }
+
+  void showDialogRequiredRemoveData(
+      BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Pengesahan Memadam"),
+          content: Text("Adakah anda ingin memadam semua data ini?"),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Batal'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Ya'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                removeAllServer();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void removeAllServer() {

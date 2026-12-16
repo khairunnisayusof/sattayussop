@@ -147,11 +147,11 @@ class _RekodRekodCawanganState extends State<RekodCawangan> {
     final settingButton = Padding(
       padding: EdgeInsets.only(right: 5.0),
       child: PopupMenuButton(
-        icon: more_rev_Icon,
+        icon: (write && delete) ? more_rev_Icon : null,
         onSelected: (item) {
           // your logic
           if (item == '1') {
-            removeAll();
+            showDialogRequiredRemoveData(context);
           }
         },
         itemBuilder: (BuildContext bc) {
@@ -292,6 +292,34 @@ class _RekodRekodCawanganState extends State<RekodCawangan> {
   void removeItem(int index) {
     rekod_Cawangan.removeAt(index);
     saveData();
+  }
+
+  void showDialogRequiredRemoveData(
+      BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Pengesahan Memadam"),
+          content: Text("Adakah anda ingin memadam semua data ini?"),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Batal'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Ya'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                removeAll();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void removeAll() {
